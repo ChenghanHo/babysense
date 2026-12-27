@@ -72,6 +72,7 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}summary
 pre{overflow-x:auto;background:var(--sand);border-radius:14px;padding:12px;font-size:13px;line-height:1.4}
 .pick{margin-top:16px}.pick .row{margin-top:8px;gap:8px}.pick .btn[aria-pressed=true]{background:var(--blue2);color:var(--bg)}
 .preds{display:grid;margin:14px 0 0;padding:0;list-style:none}.preds li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}.preds b:last-of-type{text-align:right}.preds small{font-size:14px;color:var(--soft);line-height:1.35}.preds small+small{text-align:right}.preds .all{background:var(--sand);border:0;border-radius:16px;padding:12px 14px;margin:0 -8px}
+#months{display:flex;gap:8px;overflow-x:auto;margin:14px -22px 0;padding:4px 22px 8px;scrollbar-width:none}#months .btn{flex:none;padding:8px 15px}#guide h4{margin:18px 0 0;font:600 18px/1.2 Fredoka,sans-serif}#guide .fev{background:var(--warm);color:var(--warm2);border-radius:18px;padding:12px 16px;margin-top:12px;font-weight:700}
 .meter{height:14px;border-radius:9px;background:var(--sand);overflow:hidden;margin:12px 0 8px}.meter i{display:block;height:100%;background:var(--green2);border-radius:9px}
 .alert{display:block;width:100%;text-align:left;background:var(--warm);color:var(--warm2);border-radius:20px;padding:14px 18px;font-size:16px}
 </style>
@@ -107,6 +108,7 @@ pre{overflow-x:auto;background:var(--sand);border-radius:14px;padding:12px;font-
 <div class="head"><h2>When to get help</h2></div>
 <div class="form" style="max-width:680px"><div class="card" style="background:var(--warm);color:var(--warm2)"><h3>Call 911 or your local emergency number now</h3><ul class="plain"><li>Trouble breathing, grunting, pauses in breathing, or ribs pulling in</li><li>Blue, gray or very pale lips, tongue or face</li><li>Limp, unresponsive, or very hard to wake</li><li>A seizure</li></ul></div>
 <div class="card"><h3>Call your doctor right away</h3><ul class="plain"><li><b>Younger than 3 months with a temperature of 100.4°F (38°C) or higher.</b> This needs prompt medical evaluation, even if your baby seems well.</li><li>Unusually sleepy, floppy, or not feeding</li><li>Far fewer wet diapers, or no tears when crying</li><li>Repeated or forceful vomiting, green vomit, blood in stool, or a swollen, hard belly</li><li>Crying that cannot be soothed, or a cry that sounds different, high-pitched or weak</li><li>Any time you are worried. You know your baby best.</li></ul></div>
+<div class="card raw" id="guide"></div>
 <div class="card"><h3>If you are at your limit</h3><p style="margin-top:8px">Lay your baby on their back in the crib, close the door, and take a few minutes. Call someone you trust. Never shake a baby.</p></div>
 <div class="card"><h3>What this app can and cannot do</h3><p style="margin-top:8px">BabySense AI is an experimental parenting assistant, not a medical device. Never delay feeding or medical care because of its estimate.</p><ul class="plain"><li><b>Hearing a cry: reliable.</b> On 2,000 test sounds it caught 37 of 40 crying clips, with 1 false alarm among the other 1,960. On 457 parents' phone recordings, which vary in quality, it caught about 7 in 10.</li><li><b>Knowing why from sound alone: not reliable.</b> We trained on 448 labeled cries and tested on babies it had never heard. It did no better than guessing. Published studies report much the same: one with 24 babies and 39,201 cries reached 36%, where guessing gives about 33%.</li><li><b>So the "why" leans on your care log</b> and on what helped before. Those rules are set by hand from typical feeding and awake times. Sound only nudges the result.</li><li><b>Your baby's AI: unproven until it earns it.</b> It learns only from cries you answer. Check its score on the Baby tab. Your baby's cries may sound alike whatever the cause.</li><li>The general AI has no sound data for a dirty diaper, so it can never predict one.</li><li>Percentages are estimates, not medically validated probabilities.</li></ul></div>
 <p class="soft">Sound model: EfficientAT MobileNetV3 (MIT license). Cry recordings: Donate-a-Cry corpus (ODbL). Detection test: ESC-50.</p></div></main>
@@ -481,6 +483,60 @@ function babyPredict(m, x) {
 }
 function babyReady(counts) { const v = Object.values(counts), n = v.reduce((a, b) => a + b, 0); return { n, ready: n >= BABY_MIN && v.filter(c => c >= BABY_EACH).length >= 2 }; }
 if (typeof module !== 'undefined') module.exports = { fpEncode, fpDecode, babyTrain, babyPredict, babyReady };
+</script>
+<script>// Month-by-month safety guide, birth to 12 months. Each line is [English, 简体中文].
+// Based on CDC milestone checklists and feeding advice, AAP HealthyChildren safety advice, and Mayo Clinic "Sick baby?" (checked December 2026).
+const FEVER = [
+  ['100.4°F (38°C) or higher: call the doctor right away, day or night, even if your baby seems well.', '体温达到或超过38°C（100.4°F）：不论白天黑夜，立即联系医生，即使宝宝看起来没事。'],
+  ['Above 100.4°F (38°C), or seems sick at any temperature: call the doctor.', '体温超过38°C（100.4°F），或无论体温多少但看起来不舒服：联系医生。'],
+  ['Above 100.4°F (38°C) for more than a day, or your baby looks ill: call the doctor. Repeatedly above 104°F (40°C): call right away.', '体温超过38°C（100.4°F）并持续一天以上，或看起来生病：联系医生。反复超过40°C（104°F）：立即联系医生。']
+];
+const LOST = ['Loses any skill they used to have', '原本会的本领不会了'], ROLL6 = ['Is still missing something from the 6-month list', '仍有6个月清单中的项目做不到'], SIT9 = ['Is still missing something from the 9-month list', '仍有9个月清单中的项目做不到'];
+const VOM = ['Vomits so milk shoots out, again and again after feeds. In the first 3 months this can be a blockage that needs quick treatment', '吃奶后反复喷射状吐奶。头3个月内，这可能是需要尽快治疗的梗阻'];
+const WET = ['Has fewer than 6 wet diapers a day, a dry mouth, or a sunken soft spot', '每天湿尿布少于6片、口干，或囟门凹陷'], DRY = ['Has far fewer wet diapers than usual, a dry mouth, or a sunken soft spot', '湿尿布比平时明显减少、口干，或囟门凹陷'];
+const WAKE = ['Is hard to wake, floppy, or misses two feeds in a row', '难以唤醒、身体发软，或连续两顿不吃'], COUGH = ['Has a cough with fast or hard breathing. If breathing is a struggle, call emergency services', '咳嗽并伴有呼吸急促或费力。如果呼吸困难，请拨打急救电话'], KEEP = ['Cannot keep milk down for 8 hours', '8小时内喝什么吐什么'];
+const FOOD = ['Gets hives, swelling or vomiting after a new food. Any trouble breathing: call emergency services', '吃新食物后起疹子、肿胀或呕吐。如有呼吸困难，请拨打急救电话'];
+const GUIDE = [
+  { call: [['Has yellow skin or eyes that deepen or spread, especially in the first weeks', '皮肤或眼睛发黄加深或范围扩大，尤其是头几周'], ['Has red skin, pus or a bad smell around the belly button', '肚脐周围发红、流脓或有异味'], ['Has fewer than 6 wet diapers a day after day 5', '出生5天后，每天湿尿布少于6片'], WAKE, VOM],
+    home: [['Every sleep on the back, on a firm, flat, empty surface', '每次睡觉都仰卧，睡在偏硬、平整、没有杂物的床面上'], ['Never fall asleep holding your baby on a sofa or armchair', '不要抱着宝宝在沙发或扶手椅上睡着'], ['Car seats, swings and slings are not for regular sleep', '安全座椅、摇椅和背巾不能用作日常睡眠'], ['Never shake a baby. If you are at your limit, put them down safely and step away', '绝对不要摇晃宝宝。快撑不住时，把宝宝放在安全的地方，先离开一会儿']],
+    ask: [['Does not react to loud sounds', '对很响的声音没有反应'], ['Is very stiff, or very floppy', '身体非常僵硬或非常松软'], ['Sucks weakly or feeds very slowly', '吸吮无力或吃奶很慢']] },
+  { call: [VOM, WET, WAKE, COUGH],
+    home: [['Crying often builds up to a peak at around 6 to 8 weeks. Take turns and ask for help', '哭闹常在6到8周左右达到高峰，请轮流照顾并寻求帮助'], ['Keep a hand on your baby on beds, sofas and changing tables', '在床、沙发、尿布台上时，始终用一只手扶着宝宝'], ['Keep the sleep space empty: no pillows, blankets, bumpers or toys', '睡眠空间保持空旷：不放枕头、毯子、床围或玩具']],
+    ask: [['Does not startle at loud noises', '听到很响的声音没有惊跳反应'], ['Does not briefly follow a moving object with their eyes', '眼睛不会短暂跟随移动的物体'], LOST] },
+  { call: [VOM, WET, WAKE, COUGH],
+    home: [['Stop swaddling at the first sign of trying to roll', '一有想翻身的迹象，就停止包裹襁褓'], ['Never leave your baby alone on anything high, even for a moment', '绝不能把宝宝单独留在高处，一刻也不行'], ['No honey, water or solid food yet', '现在还不能喂蜂蜜、水或辅食']],
+    ask: [['Does not smile when you talk to or smile at them', '您说话或微笑时，宝宝不会笑'], ['Makes no sounds other than crying', '除了哭以外不发出其他声音'], ['Does not watch you as you move', '不会看着您移动'], ['Cannot lift their head during tummy time', '趴着时不能抬头'], LOST] },
+  { call: [DRY, WAKE, COUGH, KEEP],
+    home: [['Never carry your baby and a hot drink at the same time. They start to grab', '不要一边抱宝宝一边拿热饮，宝宝开始会抓东西了'], ['Rolling can start any day: no swaddle, and nothing left in the crib', '随时可能会翻身：不再包裹，床里不放任何东西'], ['Keep small objects out of reach of their hands and mouth', '小物件放在宝宝手和嘴够不到的地方']],
+    ask: [['Does not smile at people', '不会对人笑'], ['Cannot support their head well', '头部支撑不好'], ['Does not follow moving things with their eyes', '眼睛不会跟随移动的东西'], ['Does not grasp or hold objects', '不会抓握物品'], LOST] },
+  { call: [DRY, WAKE, COUGH, KEEP],
+    home: [['Falls from beds and changing tables are common now. Use the floor or crib', '现在从床和尿布台跌落很常见，请放在地板或婴儿床里'], ['Do not start solid food before 4 months. Ask your doctor when your baby is ready', '4个月前不要添加辅食，何时开始请咨询医生'], ['Keep hot drinks and food out of grabbing distance', '热饮和热食放在宝宝抓不到的地方']],
+    ask: [['Cannot hold their head steady when you hold them', '抱着时头部不稳'], ['Does not coo or make sounds back to you', '不会咿呀发声或回应您'], ['Does not turn toward your voice', '听到您的声音不会转头'], ['Does not bring hands to mouth', '不会把手放到嘴边'], LOST] },
+  { call: [DRY, WAKE, COUGH, KEEP],
+    home: [['Everything goes in the mouth. Pick up coins, buttons, batteries and small toy parts', '什么都往嘴里放。收好硬币、纽扣、电池和玩具小零件'], ['Set your water heater so tap water stays under 120°F (49°C)', '调低热水器，让水龙头出水不超过49°C（120°F）'], ['Baby-proof before crawling starts', '在宝宝会爬之前做好家居防护']],
+    ask: [['Their head still flops back when you pull them to sitting', '拉坐时头仍向后仰'], ['Has trouble getting things to their mouth', '很难把东西送到嘴边'], ['Does not respond to sounds around them', '对周围的声音没有反应'], LOST] },
+  { call: [FOOD, DRY, COUGH, WAKE],
+    home: [['Around now is the usual time to start solids, sitting up and watched', '通常现在可以开始添加辅食，要坐直并有人看着'], ['No honey, juice, or cow\'s milk as a drink until 12 months', '12个月前不喂蜂蜜、果汁，也不以牛奶作饮品'], ['Put gates on stairs. Do not use a baby walker with wheels', '楼梯装防护门，不要使用带轮子的学步车']],
+    ask: [['Does not roll from tummy to back', '不会从趴着翻到仰卧'], ['Does not reach for toys', '不会伸手拿玩具'], ['Does not laugh or squeal', '不会笑出声或尖叫'], ['Does not lean on their hands to sit', '不会用手撑着坐'], LOST] },
+  { call: [FOOD, DRY, COUGH, WAKE],
+    home: [['Learn infant choking first aid. Cut food small and soft', '学习婴儿噎住的急救方法，食物要切小、煮软'], ['No whole grapes, nuts, popcorn, raw carrot or hot dog rounds', '不喂整颗葡萄、坚果、爆米花、生胡萝卜或热狗圆片'], ['A swallowed button battery or magnet is an emergency, even without symptoms', '误吞纽扣电池或磁铁属于急症，即使没有症状']],
+    ask: [ROLL6, LOST] },
+  { call: [FOOD, DRY, COUGH, WAKE],
+    home: [['Crawling opens up the house. Cover outlets and lock up cleaners and medicine', '会爬后活动范围变大。盖好插座，锁好清洁剂和药品'], ['Save Poison Control (US): 1-800-222-1222', '存好中毒急救电话（美国）：1-800-222-1222'], ['Keep blind cords and cables out of reach', '窗帘绳和电线放在够不到的地方']],
+    ask: [ROLL6, LOST] },
+  { call: [FOOD, DRY, COUGH, WAKE],
+    home: [['Lower the crib mattress before your baby pulls up to stand', '在宝宝会扶站之前调低婴儿床垫'], ['Fix heavy furniture and TVs to the wall', '把沉重的家具和电视固定在墙上'], ['Stay within arm\'s reach in the bath, every second', '洗澡时始终在伸手可及的范围内，一秒也不离开']],
+    ask: [['Cannot sit without support', '不能独坐'], ['Does not babble, such as "mamama" or "bababa"', '不会发出“妈妈妈”“爸爸爸”之类的音节'], ['Does not look when you call their name', '叫名字时不会看过来'], ['Does not pass things from one hand to the other', '不会把东西从一只手换到另一只手'], LOST] },
+  { call: [FOOD, DRY, COUGH, WAKE],
+    home: [['Move cribs and chairs away from windows, and add window guards', '婴儿床和椅子远离窗户，并安装护栏'], ['Turn pot handles inward and keep your baby away from the stove', '锅柄朝内，让宝宝远离炉灶'], ['Empty tubs and buckets straight away. A little water is enough to drown in', '浴缸和水桶用完立即倒空，少量的水也可能溺水']],
+    ask: [SIT9, LOST] },
+  { call: [FOOD, DRY, COUGH, WAKE],
+    home: [['Check the floor from your baby\'s height for small things', '蹲到宝宝的高度检查地上有没有小物件'], ['Lock medicines away, including visitors\' bags', '锁好药品，也留意客人的包'], ['After a fall: drowsy, vomiting again and again, or acting oddly means emergency care', '跌倒后如果嗜睡、反复呕吐或行为异常，请立即急诊']],
+    ask: [SIT9, LOST] },
+  { call: [FOOD, DRY, COUGH, ['Has a fever with a stiff neck, an unexplained rash, or a seizure. Get help right away', '发烧并伴有脖子僵硬、不明皮疹或抽搐，请立即求助']],
+    home: [['Whole cow\'s milk is fine from 12 months. Honey is safe from now too', '满12个月后可以喝全脂牛奶，也可以吃蜂蜜了'], ['Keep the car seat rear-facing', '安全座椅继续反向安装'], ['Fence off pools and ponds, and stay within arm\'s reach near water', '泳池和水池要围起来，在水边时始终保持伸手可及'], ['Still no whole nuts, popcorn or whole grapes', '仍然不能吃整颗坚果、爆米花或整颗葡萄']],
+    ask: [['Does not pull up to stand', '不会扶着站起来'], ['Does not wave bye-bye or play games like pat-a-cake', '不会挥手再见，也不玩拍手游戏'], ['Does not look for things you hide', '不会找您藏起来的东西'], ['Does not call a parent "mama", "dada" or another name', '不会叫“妈妈”“爸爸”或其他称呼'], LOST] }
+];
 </script>
 <script>
 {
@@ -863,6 +919,23 @@ $('hist').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return; const t = +b.dataset.del, old = db.sessions.find(s => s.t === t); db.sessions = db.sessions.filter(s => s.t !== t); if (last?.id === t) { last = null; $('result').hidden = true; } changed(); toast('Cry deleted', 'Undo', () => { db.sessions.push(old); db.sessions.sort((a, b) => a.t - b.t); changed(); });
 });
 
+// ---- Month by month safety guide ----
+let month = null;
+const L2 = (en, cn) => LANG === 'zh' ? cn : en;
+const ageMonths = () => { if (!db.profile.dob) return null; const a = new Date(db.profile.dob), b = new Date(); return Math.max(0, (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() - (b.getDate() < a.getDate() ? 1 : 0)); };
+function drawGuide() {
+  const age = ageMonths(), now = age === null ? null : Math.min(age, 12), m = month ?? now ?? 0, g = GUIDE[m], T = x => esc(L2(x[0], x[1])), list = a => `<ul class="plain">${a.map(x => `<li>${T(x)}</li>`).join('')}</ul>`, title = i => i ? L2(i + (i === 1 ? ' month' : ' months'), i + '个月') : L2('First month', '第一个月');
+  $('guide').innerHTML = `<h3>${L2('What to watch for each month', '每个月要注意什么')}</h3><p class="soft" style="margin-top:6px">${age === null ? L2('Add a birth date on the Baby tab to open this at the right month.', '在“宝宝”页填写出生日期，这里会自动显示对应月份。') : age > 12 ? L2('This guide covers the first year.', '本指南适用于一岁以内。') : L2('Opened at your baby\'s age now.', '已显示宝宝当前月龄。')}</p>
+<div id="months" role="group" aria-label="${L2('Month', '月份')}">${GUIDE.map((_, i) => `<button class="btn ${i === m ? 'go' : ''}" type="button" data-mo="${i}" aria-pressed="${i === m}">${title(i)}${i === now && age <= 12 ? L2(' (now)', '（现在）') : ''}</button>`).join('')}</div>
+<p class="fev">${L2('Fever. ', '发烧：')}${T(FEVER[m < 3 ? 0 : m < 6 ? 1 : 2])}</p>
+<h4>${L2('Call the doctor if your baby', '出现以下情况请联系医生')}</h4>${list(g.call)}<h4>${L2('Keep safe at home', '居家安全')}</h4>${list(g.home)}
+<h4>${L2('Mention to the doctor if by the end of this month your baby', '到这个月结束时，如有以下情况请告诉医生')}</h4>${list(g.ask)}
+<p class="soft" style="margin-top:16px">${L2('Babies develop at different speeds, and one missed skill is not a diagnosis. For a baby born early, count skills from the due date. This does not replace your doctor\'s advice.', '宝宝发育有快有慢，缺少一项本领并不等于诊断。早产宝宝的发育请从预产期算起。本指南不能代替医生的建议。')}</p>
+<p class="soft" style="margin-top:8px">${L2('Based on', '参考资料：')} <a href="https://www.cdc.gov/act-early/milestones/index.html" target="_blank" rel="noopener">CDC</a>, <a href="https://www.healthychildren.org/English/ages-stages/baby/Pages/Safety-for-Your-Child-Birth-to-6-Months.aspx" target="_blank" rel="noopener">AAP HealthyChildren</a>, <a href="https://www.mayoclinic.org/healthy-lifestyle/infant-and-toddler-health/in-depth/art-20047793" target="_blank" rel="noopener">Mayo Clinic</a></p>`;
+  const b = $('guide').querySelector('[aria-pressed=true]'), r = $('months'); r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2;
+}
+$('guide').onclick = e => { const b = e.target.closest('[data-mo]'); if (b) { month = +b.dataset.mo; drawGuide(); $('guide').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } };
+
 // ---- Privacy controls ----
 const bkday = () => $('bkday').textContent = db.backup ? 'Last backup: ' + when(db.backup) + '.' : 'No backup made yet. Make one now and then, because the training lives only here.';
 $('backup').onclick = async () => { db.backup = Date.now(); save(); bkday(); try { await navigator.clipboard.writeText(JSON.stringify(db)); $('datasay').textContent = 'Backup copied. Paste it somewhere safe, such as a note.'; } catch { ask('Copy your backup', '<textarea readonly rows="6" style="width:100%;margin-top:12px" id="bk"></textarea>'); $('bk').value = JSON.stringify(db); $('bk').select(); } };
@@ -871,7 +944,7 @@ $('wipe').onclick = () => { ask('Delete everything?', '<p style="margin:10px 0 1
 
 // ---- Navigation ----
 const TABS = { listen: ['Listen', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'], history: ['History', '<path d="M5 20v-7M12 20V5M19 20v-10"/>'], baby: ['Baby', '<circle cx="12" cy="13" r="8"/><path d="M9 13h.01M15 13h.01M10 17q2 1.500 4 0M12 5q-1-3 2-2"/>'], safety: ['Safety', '<path d="M12 3l8 3v6q0 6-8 9q-8-3-8-9V6zM12 8v5M12 16h.01"/>'] };
-function go(v, push = true) { if (!TABS[v]) v = 'listen'; for (const k in TABS) $('v-' + k).hidden = k !== v; $('nav').innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-v="${k}" ${k === v ? 'aria-current="page"' : ''}>${svg(t[1])}${t[0]}</button>`).join(''); if (push) location.hash = v; if (v === 'history') drawHistory(); if (v === 'baby') { fillForm(); bkday(); drawLearn(); } scrollTo(0, 0); }
+function go(v, push = true) { if (!TABS[v]) v = 'listen'; for (const k in TABS) $('v-' + k).hidden = k !== v; $('nav').innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-v="${k}" ${k === v ? 'aria-current="page"' : ''}>${svg(t[1])}${t[0]}</button>`).join(''); if (push) location.hash = v; if (v === 'history') drawHistory(); if (v === 'safety') { month = null; drawGuide(); } if (v === 'baby') { fillForm(); bkday(); drawLearn(); } scrollTo(0, 0); }
 $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
 $('alert').onclick = () => go('safety'); addEventListener('hashchange', () => go(location.hash.slice(1), false));
 try { navigator.storage?.persist?.().catch(() => { }); } catch { }
