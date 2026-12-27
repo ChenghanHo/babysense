@@ -1450,6 +1450,7 @@ sync = makeSync({
 });
 function drawFamily() {
   const p = sync.problem, n = sync.waiting;
+  const now = [sync.on, p, n, sync.at && clock(sync.at)].join(); if (now === drawFamily.last) return; drawFamily.last = now; // redrawing under a finger would lose the tap
   if (!sync.on) { $('family').innerHTML = `<h3>Family sharing</h3><p style="margin:8px 0 14px">See the same log on both parents' phones.</p>${p ? `<p style="color:var(--warm2);margin-bottom:14px">${why(p)}</p>` : ''}<div class="row"><button class="btn go" type="button" id="f-on">Share with family</button><button class="btn" type="button" id="f-join">I have an invite link</button></div>`; $('f-on').onclick = turnOn; $('f-join').onclick = pasteLink; return; }
   if (p === 'unknown') { $('family').innerHTML = `<h3>Family sharing</h3><p style="margin:8px 0 14px;color:var(--warm2)" role="status">${why(p)}</p><div class="row"><button class="btn go" type="button" id="f-join">I have an invite link</button><button class="btn" type="button" id="f-stop">Stop on this phone</button></div>`; $('f-join').onclick = pasteLink; $('f-stop').onclick = () => { sync.stop(); drawFamily(); drawBackup(); }; return; }
   const open = $('family').querySelector('details')?.open;
