@@ -64,7 +64,7 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}summary
 pre{overflow-x:auto;background:var(--sand);border-radius:14px;padding:12px;font-size:13px;line-height:1.4}
 .pick{margin-top:16px}.pick .row{margin-top:8px;gap:8px}.pick .btn[aria-pressed=true]{background:var(--blue2);color:var(--bg)}
 .preds{display:grid;margin:14px 0 0;padding:0;list-style:none}.preds li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}.preds b:last-of-type{text-align:right}.preds small{font-size:14px;color:var(--soft);line-height:1.35}.preds small+small{text-align:right}.preds .all{background:var(--sand);border:0;border-radius:16px;padding:12px 14px;margin:0 -8px}
-.ava{border-radius:50%;display:block;flex:none}.kids{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding:3px}.kids:empty{display:none}.kids button{flex:none;display:flex;align-items:center;gap:8px;border-radius:99px;background:var(--card);padding:4px 16px 4px 5px;font-weight:700;border:2px solid transparent;max-width:190px}.kids button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kids [aria-pressed=true]{border-color:var(--blue2)}.kids .add{padding-left:16px;background:var(--sand)}
+.ava{border-radius:50%;display:block;flex:none}.form select{-webkit-appearance:none;appearance:none}#profile h3{overflow-wrap:anywhere}.kids{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding:3px}.kids:empty{display:none}.kids button{flex:none;display:flex;align-items:center;gap:8px;border-radius:99px;background:var(--card);padding:4px 16px 4px 5px;font-weight:700;border:2px solid transparent;max-width:190px}.kids button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kids [aria-pressed=true]{border-color:var(--blue2)}.kids .add{padding-left:16px;background:var(--sand)}
 #looks .pic{width:min(190px,52vw);aspect-ratio:1;border-radius:50%;background:var(--blue);margin:14px auto 4px;overflow:hidden}#looks .pic svg{width:100%;height:100%;display:block}#looks .pic .shut{display:none}#looks .pic .open{display:block}#looks fieldset{border:0;padding:0;margin:14px 0 0}#looks legend{font-weight:700;padding:0 0 6px}#looks .sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}#looks .sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--blue2)}#looks .t{padding:6px 14px}#looks .t[aria-pressed=true]{background:var(--blue2);color:var(--bg)}
 #months{display:flex;gap:8px;overflow-x:auto;margin:14px -22px 0;padding:4px 22px 8px;scrollbar-width:none}#months .btn{flex:none;padding:8px 15px}#guide h4{margin:18px 0 0;font:600 18px/1.2 Fredoka,sans-serif}#guide .fev{background:var(--warm);color:var(--warm2);border-radius:18px;padding:12px 16px;margin-top:12px;font-weight:700}
 .meter{height:14px;border-radius:9px;background:var(--sand);overflow:hidden;margin:12px 0 8px}.meter i{display:block;height:100%;background:var(--green2);border-radius:9px}
@@ -88,11 +88,10 @@ pre{overflow-x:auto;background:var(--sand);border-radius:14px;padding:12px;font-
 
 <main id="v-baby" hidden>
 <style>
-.form{display:grid;gap:16px;max-width:560px}.form label{font-weight:700;display:block}.form input,.form select,.form textarea,dialog input{width:100%;min-height:50px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-size:17px;font-weight:400;margin-top:5px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form{display:grid;gap:16px;max-width:560px}.form label{font-weight:700;display:block}.form input:not([type=checkbox]),.form select,.form textarea,dialog input{width:100%;min-height:50px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-size:17px;font-weight:400;margin-top:5px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 <div class="head"><h2>Your baby</h2><div class="kids" data-add></div></div>
-<div class="form"><div class="card" style="display:grid;gap:16px"><label>Name<input id="p-name" maxlength="30" autocomplete="off" placeholder="Optional"></label><label>Date of birth<input id="p-dob" type="date"></label>
-<div><b>Or enter age</b><div class="two"><input id="p-age" type="number" inputmode="numeric" min="0" max="730" aria-label="Age" placeholder="Age"><select id="p-unit" aria-label="Age unit"><option value="7">weeks</option><option value="1">days</option></select></div></div><p class="soft" id="p-say"></p><button class="btn warn" id="p-del" type="button" style="justify-self:start" hidden>Remove this baby</button></div>
+<div class="form"><div class="card"><div id="profile"></div><div class="row" style="margin-top:16px"><button class="btn go" id="p-edit" type="button">Edit profile</button><button class="btn" id="p-merge" type="button" hidden>Move records</button><button class="btn warn" id="p-del" type="button" hidden>Remove this baby</button></div></div>
 <div class="card" id="looks"></div>
 <div class="card" id="learn"></div>
 <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3>Language</h3><button class="btn raw" data-lang type="button"></button></div>
@@ -331,7 +330,7 @@ const ZH = {
 'Log a feeding':'记录喂奶','Log a diaper':'记录尿布','Log a burp':'记录拍嗝','Log a wake-up':'记录睡醒','Edit entry':'修改记录','Pee':'小便','Poop':'大便','Both':'都有','Milk':'奶类','Breast milk':'母乳','Formula':'配方奶','Breast milk and formula':'母乳加配方奶','Formula brand':'奶粉品牌','Amount':'奶量','ml':'毫升','oz':'盎司','How long ago?':'多久以前？','Now':'刚刚','1 hour':'1小时','2 hours':'2小时','3 hours':'3小时','Exact time':'准确时间','Save':'保存','Cancel':'取消','Delete':'删除','Undo':'撤销','Choose pee, poop or both.':'请选择小便、大便或都有。','Choose a time.':'请选择时间。','Entry deleted':'已删除','Entry updated':'已更新','This browser blocked saving':'浏览器禁止保存','Cry deleted':'已删除哭声记录',
 'Did milk come up?':'有没有吐奶？','Did milk come up':'有没有吐奶','None':'没有','A little':'少量','A lot':'较多','No milk came up':'没有吐奶','A little milk came up':'少量吐奶','A lot of milk came up':'吐奶较多','Call the doctor if it shoots out, keeps happening, or looks green or bloody.':'如果呈喷射状、反复发生，或呈绿色、带血，请联系医生。',
 'Today':'今天','1 week':'1周','1 month':'1个月','1 year':'1年','Choose':'请选择','Everything':'全部','Longer period':'更长时间','Pick one day':'选择某一天','Nothing here yet':'还没有记录','Feeds, diapers, burps, wake-ups and cries appear here with their times. Audio is never kept.':'喂奶、尿布、拍嗝、睡醒和哭声都会按时间显示在这里，不会保留声音。','Preview with sample data':'查看示例数据','Sample data, not your baby.':'这是示例数据，不是您的宝宝。','Close preview':'关闭示例','Feeds':'喂奶','Diapers':'尿布','Burps':'拍嗝','Wake-ups':'睡醒','Cries':'哭声','All':'全部','Timeline':'时间线','Nothing logged in this period.':'这段时间没有记录。','Show more':'显示更多','Tap an entry to change or delete it.':'点击记录可修改或删除。','Crying':'哭闹','Minutes of crying':'哭闹分钟数','Time of day':'一天中的时段','Each bar covers 3 hours':'每条代表3小时','Average estimate':'平均估计','Last 7 days':'最近7天','By month':'按月','By week, starting':'按周，标注起始日','Cause unknown':'原因未知','Change what helped':'修改安抚方式','What helped?':'怎样安抚的？',
-'Backup copied. Paste it somewhere safe, such as a note.':'备份已复制，请粘贴到安全的地方，例如备忘录。','Copy your backup':'复制备份','Restore a backup':'恢复备份','This replaces what is saved here now.':'这会替换现在保存的内容。','Backup text':'备份内容','Paste your backup':'粘贴备份内容','Restore':'恢复','Backup restored.':'备份已恢复。','That does not look like a BabySense backup.':'这不像是 BabySense 的备份。','Delete everything?':'删除全部数据？',"This removes every baby's details, care log, all cry history and everything the AI has learned from this browser. It cannot be undone. There are no audio recordings to delete, because none are kept.":'这会从此浏览器删除所有宝宝的信息、护理记录、哭声记录和AI学到的内容，且无法恢复。没有录音需要删除，因为从未保存。','Keep it':'保留','Everything was deleted.':'已全部删除。','This browser blocked the deletion. Clear its site data to finish.':'浏览器阻止了删除，请清除网站数据来完成。','Language':'语言','Add baby':'添加宝宝','Add a baby':'添加宝宝','Baby added':'已添加宝宝','Baby removed':'已移除宝宝','Remove this baby':'移除这个宝宝','Remove this baby?':'移除这个宝宝？','Remove':'移除','Each baby has a separate log, history and AI training.':'每个宝宝的记录、历史和AI训练都是分开的。',"This deletes this baby's details, log, history and AI training. It cannot be undone. Your other babies are not affected.":'这会删除这个宝宝的信息、记录、历史和AI训练，且无法恢复。其他宝宝不受影响。',
+'Backup copied. Paste it somewhere safe, such as a note.':'备份已复制，请粘贴到安全的地方，例如备忘录。','Copy your backup':'复制备份','Restore a backup':'恢复备份','This replaces what is saved here now.':'这会替换现在保存的内容。','Backup text':'备份内容','Paste your backup':'粘贴备份内容','Restore':'恢复','Backup restored.':'备份已恢复。','That does not look like a BabySense backup.':'这不像是 BabySense 的备份。','Delete everything?':'删除全部数据？',"This removes every baby's details, care log, all cry history and everything the AI has learned from this browser. It cannot be undone. There are no audio recordings to delete, because none are kept.":'这会从此浏览器删除所有宝宝的信息、护理记录、哭声记录和AI学到的内容，且无法恢复。没有录音需要删除，因为从未保存。','Keep it':'保留','Everything was deleted.':'已全部删除。','This browser blocked the deletion. Clear its site data to finish.':'浏览器阻止了删除，请清除网站数据来完成。','Language':'语言','Edit profile':'编辑资料','No name yet':'还没有名字','Age not set':'未填写年龄','Month':'月','Day':'日','Year':'年','This is the baby I have already been logging. Keep those records under this name.':'这就是我一直在记录的宝宝，把已有记录归到这个名字下。','Choose the month, day and year.':'请选择年、月、日。','That date does not exist. Check the day.':'这个日期不存在，请检查。','That date is in the future.':'这个日期在未来。','Profile saved':'资料已保存','Move records':'转移记录','Move everything logged here to another baby, and remove this profile. This cannot be undone.':'把这里的所有记录转到另一个宝宝名下，并移除此资料，无法恢复。','Move to:':'转移到：','Records moved':'记录已转移','Add baby':'添加宝宝','Add a baby':'添加宝宝','Baby added':'已添加宝宝','Baby removed':'已移除宝宝','Remove this baby':'移除这个宝宝','Remove this baby?':'移除这个宝宝？','Remove':'移除','Each baby has a separate log, history and AI training.':'每个宝宝的记录、历史和AI训练都是分开的。',"This deletes this baby's details, log, history and AI training. It cannot be undone. Your other babies are not affected.":'这会删除这个宝宝的信息、记录、历史和AI训练，且无法恢复。其他宝宝不受影响。',
 "Baby's look":'宝宝形象','Skin':'肤色','Hair':'发型','Hair color':'发色','Eyes':'眼睛','Blanket':'包被','Extras':'配饰','One curl':'一撮卷毛','Short':'短发','Swept':'侧分','Spiky':'小刺头','Curly':'卷发','Pigtails':'双马尾','Bow':'蝴蝶结','Flower band':'花朵发带','Beanie':'毛线帽','Bear hat':'小熊帽','Glasses':'眼镜','Surprise me':'随机搭配',
 '12a':'0点','3a':'3点','6a':'6点','9a':'9点','12p':'12点','3p':'15点','6p':'18点','9p':'21点'
 };
@@ -574,7 +573,11 @@ const MIN = 6e4, DAY = 864e5, KEY = 'babysense.v2', OLD = 'babysense.v1';
 const CRY = 0.10, MAYBE = 0.04; // cry thresholds, chosen on the ESC-50 test sounds
 
 // ---- Saved data: this browser only, never audio ----
-const blank = () => ({ id: newId(), look: { ...LOOK0 }, profile: { name: '', dob: null }, log: [], sessions: [], backup: null });
+// A birth date is a calendar day ("2026-11-21"), not a moment, so travel and time zones cannot shift it.
+const dayStart = d => { const [y, m, n] = d.split('-').map(Number); return new Date(y, m - 1, n).getTime(); };
+const realDay = d => { if (typeof d !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(d)) return null; const t = new Date(dayStart(d)); return t.getDate() === +d.slice(8) && t.getMonth() + 1 === +d.slice(5, 7) ? d : null; };
+function local(t) { const d = new Date(t - new Date(t).getTimezoneOffset() * MIN); return d.toISOString().slice(0, 16); }
+const blank = () => ({ id: newId(), look: { ...LOOK0 }, profile: { name: '', born: null, dob: null }, log: [], sessions: [], backup: null });
 let db = blank(), all = { cur: '', babies: [] }, saved = true, fit = null;
 const TYPES = { pee: 'Pee', poop: 'Poop', both: 'Pee and poop' }, MILK = { breast: 'Breast milk', formula: 'Formula', mixed: 'Both' }, SPIT = { none: 'None', little: 'A little', lot: 'A lot' }, OZ = 29.5735, KINDS = ['feed', 'diaper', 'burp', 'wake'], PRED = ['general', 'baby', 'log', 'all'];
 // Feeding details: m = milk type, b = formula brand, a = amount, u = unit. All optional.
@@ -583,7 +586,7 @@ const okId = v => typeof v === 'string' && /^[a-z0-9]{1,24}$/.test(v);
 function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 const clean = d => { // accepts current data, older versions and pasted backups
   const o = blank(); if (okId(d?.id)) o.id = d.id; o.look = cleanLook(d?.look); const num = v => typeof v === 'number' && isFinite(v) ? v : null;
-  o.profile.name = String(d?.profile?.name || '').slice(0, 30); o.profile.dob = num(d?.profile?.dob); o.backup = num(d?.backup);
+  o.profile.name = String(d?.profile?.name || '').slice(0, 30); o.profile.born = realDay(d?.profile?.born) || (num(d?.profile?.dob) ? local(d.profile.dob).slice(0, 10) : null); o.profile.dob = o.profile.born ? dayStart(o.profile.born) : null; o.backup = num(d?.backup);
   if (Array.isArray(d?.log)) o.log = d.log.filter(x => KINDS.includes(x?.k) && num(x.t)).map(x => ({ id: okId(x.id) ? x.id : newId(), k: x.k, t: x.t, ...(x.k === 'diaper' && TYPES[x.d] ? { d: x.d } : {}), ...(x.k === 'feed' ? feedInfo(x) : {}), ...(x.k === 'burp' && SPIT[x.s] ? { s: x.s } : {}) }));
   else for (const k of KINDS) if (num(d?.care?.[k])) o.log.push({ id: newId(), k, t: d.care[k] });
   o.log = o.log.sort((a, b) => a.t - b.t).slice(-20000);
@@ -620,13 +623,40 @@ function drawBaby() {
   $('faceart').innerHTML = drawFace(db.look, true); drawKids(); drawPending(); drawLearn();
   const young = db.profile.dob && Date.now() - db.profile.dob < 92 * DAY;
   $('alert').innerHTML = (young ? '<b>Under 3 months, 100.4°F (38°C) or higher:</b> call the doctor right away. ' : '') + '<b>Trouble breathing, limp, or hard to wake?</b> Get emergency help now. <u>All warning signs</u>';
-  $('p-say').textContent = a ? 'Now ' + a + '.' : 'Age sets typical feeding gaps and awake times.';
 }
-const local = t => { const d = new Date(t - new Date(t).getTimezoneOffset() * MIN); return d.toISOString().slice(0, 16); };
-function fillForm() { $('p-name').value = db.profile.name; $('p-dob').value = db.profile.dob ? local(db.profile.dob).slice(0, 10) : ''; $('p-dob').max = local(Date.now()).slice(0, 10); $('p-age').value = ''; }
-$('p-name').oninput = e => { db.profile.name = e.target.value.trim(); save(); drawBaby(); };
-$('p-dob').onchange = e => { const t = e.target.value ? new Date(e.target.value + 'T00:00').getTime() : null; if (t && t > Date.now()) return; db.profile.dob = t; save(); drawBaby(); reestimate(); };
-$('p-age').oninput = $('p-unit').onchange = () => { const v = parseFloat($('p-age').value); if (!(v >= 0)) return; const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - Math.round(v * $('p-unit').value)); db.profile.dob = d.getTime(); $('p-dob').value = local(db.profile.dob).slice(0, 10); save(); drawBaby(); reestimate(); };
+function fillForm() { // the saved profile, shown as text so nothing changes by accident
+  const q = db.profile, a = ageText(), d = q.born ? new Date(q.dob).toLocaleDateString(LOC, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+  $('profile').innerHTML = `<div style="display:flex;gap:16px;align-items:center">${avatar(db.look, 76)}<div><h3 class="${q.name ? 'raw' : ''}" style="font-size:26px">${q.name ? esc(q.name) : 'No name yet'}</h3><p style="margin-top:4px">${a || 'Age not set'}</p></div></div><p style="margin-top:14px"><b>Date of birth</b><br><span class="${d ? 'raw' : ''}">${d || 'Not set'}</span></p>${a ? '' : '<p class="soft" style="margin-top:8px">Age sets typical feeding gaps and awake times.</p>'}`;
+}
+function profileSheet(add) {
+  const used = b => b.profile.name || b.profile.born || b.log.length || b.sessions.length, only = all.babies.length === 1 ? all.babies[0] : null;
+  if (add && only && !used(only)) add = false; // nothing in the first profile yet: fill it in, do not leave an empty one behind
+  const q = add ? { name: '', born: null } : db.profile, [y, m, d] = (q.born || '--').split('-'), Y = new Date().getFullYear(), years = [Y, Y - 1, Y - 2, Y - 3]; if (y && !years.includes(+y)) years.push(+y);
+  const pick = (id, name, list, v) => `<label>${name}<select id="${id}"><option value="">--</option>${list.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`, two = n => String(n).padStart(2, '0');
+  ask(add ? 'Add a baby' : 'Edit profile', `<div class="form" style="margin-top:12px"><label>Name<input id="f-name" maxlength="30" autocomplete="off" placeholder="Optional" value="${esc(q.name)}"></label>
+<div><b>Date of birth</b><div style="display:grid;grid-template-columns:1.5fr 1fr 1.2fr;gap:8px;margin-top:6px">${pick('f-m', 'Month', [...Array(12)].map((_, i) => [two(i + 1), new Date(2024, i, 1).toLocaleDateString(LOC, { month: 'short' })]), m)}${pick('f-d', 'Day', [...Array(31)].map((_, i) => [two(i + 1), i + 1]), d)}${pick('f-y', 'Year', years.map(v => [String(v), v]), y)}</div></div>
+<div><b>Or enter age</b><div class="two"><input id="f-age" type="number" inputmode="numeric" min="0" max="730" aria-label="Age" placeholder="Age"><select id="f-unit" aria-label="Age unit"><option value="7">weeks</option><option value="1">days</option></select></div></div>
+${add && only && !only.profile.name ? '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="f-same" type="checkbox" checked style="width:24px;min-height:24px;flex:none;margin:0"><span>This is the baby I have already been logging. Keep those records under this name.</span></label>' : ''}</div>
+<p id="f-say" role="status" style="color:var(--warm2);min-height:1.5em;margin-top:8px"></p><div class="row"><button class="btn go" type="button" id="f-save">Save</button><button class="btn" type="button" id="cx">Cancel</button></div>`);
+  const put = v => { [$('f-y').value, $('f-m').value, $('f-d').value] = v.split('-'); };
+  $('f-age').oninput = $('f-unit').onchange = () => { const n = parseFloat($('f-age').value); if (!(n >= 0 && n <= 1000)) return; const t = new Date(); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - Math.round(n * $('f-unit').value)); put(local(t.getTime()).slice(0, 10)); $('f-say').textContent = ''; };
+  for (const i of ['f-m', 'f-d', 'f-y']) $(i).onchange = () => $('f-say').textContent = '';
+  $('cx').onclick = () => dlg.close();
+  $('f-save').onclick = () => {
+    const v = [$('f-y').value, $('f-m').value, $('f-d').value], some = v.some(Boolean), born = v.every(Boolean) ? realDay(v.join('-')) : null, bad = t => $('f-say').textContent = t;
+    if (some && !v.every(Boolean)) return bad('Choose the month, day and year.'); if (some && !born) return bad('That date does not exist. Check the day.'); if (born && dayStart(born) > Date.now()) return bad('That date is in the future.');
+    const profile = { name: $('f-name').value.trim(), born, dob: born ? dayStart(born) : null };
+    if (add && !$('f-same')?.checked) { const b = blank(); b.profile = profile; b.look.wrap = all.babies.length % LOOKS.wrap.length; all.babies.push(b); showBaby(b.id); }
+    else { db.profile = profile; dlg.close(); month = null; save(); fillForm(); drawBaby(); reestimate(); }
+    toast(saved ? 'Profile saved' : 'This browser blocked saving');
+  };
+}
+$('p-edit').onclick = () => profileSheet(false);
+$('p-merge').onclick = () => { // for records that were logged under the wrong profile
+  const others = all.babies.filter(b => b !== db), label = b => nameOf(b, all.babies.indexOf(b));
+  ask('Move records', `<p style="margin:10px 0 14px">Move everything logged here to another baby, and remove this profile. This cannot be undone.</p><p class="soft">Move to:</p><div class="row" style="margin:8px 0 14px">${others.map(b => `<button class="btn" type="button" data-to="${b.id}" style="display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px">${avatar(b.look, 36)}${label(b)}</button>`).join('')}</div><button class="btn" type="button" id="cx">Cancel</button>`);
+  $('cx').onclick = () => dlg.close(); dlg.querySelectorAll('[data-to]').forEach(x => x.onclick = () => { if (S) stop(); const from = db, to = all.babies.find(b => b.id === x.dataset.to), have = new Set(to.log.map(l => l.id)); to.log = to.log.concat(from.log.map(l => have.has(l.id) ? { ...l, id: newId() } : l)).sort((a, b) => a.t - b.t); to.sessions = to.sessions.concat(from.sessions).sort((a, b) => a.t - b.t); if (!to.profile.born && from.profile.born) Object.assign(to.profile, { born: from.profile.born, dob: from.profile.dob }); all.babies = all.babies.filter(b => b !== from); showBaby(to.id); toast('Records moved'); });
+};
 $('who').onclick = () => go('baby');
 
 const dlg = $('dlg');
@@ -679,15 +709,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-care
 
 // ---- Several babies ----
 const nameOf = (b, i) => b.profile.name ? `<span class="raw">${esc(b.profile.name)}</span>` : `<span>Baby ${i + 1}</span>`;
-function drawKids() { document.querySelectorAll('.kids').forEach(e => { const add = 'add' in e.dataset; e.innerHTML = all.babies.length > 1 || add ? all.babies.map((b, i) => `<button type="button" data-kid="${b.id}" aria-pressed="${b === db}">${avatar(b.look, 36)}${nameOf(b, i)}</button>`).join('') + (add && all.babies.length < 8 ? '<button class="add" type="button" data-newkid>Add baby</button>' : '') : ''; }); $('p-del').hidden = all.babies.length < 2; }
+function drawKids() { document.querySelectorAll('.kids').forEach(e => { const add = 'add' in e.dataset; e.innerHTML = all.babies.length > 1 || add ? all.babies.map((b, i) => `<button type="button" data-kid="${b.id}" aria-pressed="${b === db}">${avatar(b.look, 36)}${nameOf(b, i)}</button>`).join('') + (add && all.babies.length < 8 ? '<button class="add" type="button" data-newkid>Add baby</button>' : '') : ''; }); $('p-del').hidden = all.babies.length < 2; $('p-merge').hidden = all.babies.length < 2 || !(db.log.length + db.sessions.length); }
 function showBaby(id) { // everything on screen belongs to one baby, so clear the rest before switching
   if (S) stop(); if (dlg.open) dlg.close(); $('toast').hidden = true; all.cur = id; adopt(all); last = null; demo = null; month = null; $('result').hidden = true; save(); fillForm(); drawBaby(); bkday(); drawLooks(); if (!$('v-history').hidden) drawHistory(); if (!$('v-safety').hidden) drawGuide(); tell('Tap to listen', 'Hold your phone near your baby. Sound is analyzed on this phone and never recorded.');
 }
 document.addEventListener('click', e => {
   const k = e.target.closest('[data-kid]'); if (k) { if (k.dataset.kid !== db.id) showBaby(k.dataset.kid); return; }
   if (!e.target.closest('[data-newkid]')) return;
-  ask('Add a baby', `<div class="form" style="margin-top:12px"><label>Name<input id="n-name" maxlength="30" autocomplete="off" placeholder="Optional"></label><label>Date of birth<input id="n-dob" type="date" max="${local(Date.now()).slice(0, 10)}"></label></div><p class="soft" style="margin:12px 0">Each baby has a separate log, history and AI training.</p><div class="row"><button class="btn go" type="button" id="n-go">Add baby</button><button class="btn" type="button" id="cx">Cancel</button></div>`);
-  $('cx').onclick = () => dlg.close(); $('n-go').onclick = () => { const b = blank(), t = $('n-dob').value ? new Date($('n-dob').value + 'T00:00').getTime() : null; b.profile.name = $('n-name').value.trim(); if (t && t <= Date.now()) b.profile.dob = t; b.look.wrap = all.babies.length % LOOKS.wrap.length; all.babies.push(b); showBaby(b.id); toast('Baby added'); };
+  profileSheet(true);
 });
 $('p-del').onclick = () => { ask('Remove this baby?', `<p style="margin:10px 0 16px"><b class="raw">${esc(db.profile.name || '')}</b> <span>This deletes this baby's details, log, history and AI training. It cannot be undone. Your other babies are not affected.</span></p><div class="row"><button class="btn warn" type="button" id="yes">Remove</button><button class="btn" type="button" id="cx">Keep it</button></div>`); $('cx').onclick = () => dlg.close(); $('yes').onclick = () => { if (S) stop(); all.babies = all.babies.filter(b => b !== db); showBaby(all.babies[0].id); toast('Baby removed'); }; };
 
@@ -699,7 +728,7 @@ function drawLooks() {
 $('looks').onclick = e => {
   const b = e.target.closest('[data-look]'), rnd = a => Math.floor(Math.random() * a.length);
   if (b) db.look[b.dataset.look] = /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v; else if (e.target.closest('#surprise')) for (const k of ['hair', 'color', 'eyes', 'wrap', 'extra']) db.look[k] = typeof LOOK0[k] === 'number' ? rnd(LOOKS[k]) : LOOKS[k][rnd(LOOKS[k])]; else return;
-  save(); drawLooks(); drawBaby(); (b ? $('looks').querySelector(`[data-look="${b.dataset.look}"][data-v="${b.dataset.v}"]`) : $('surprise')).focus({ preventScroll: true });
+  save(); drawLooks(); fillForm(); drawBaby(); (b ? $('looks').querySelector(`[data-look="${b.dataset.look}"][data-v="${b.dataset.v}"]`) : $('surprise')).focus({ preventScroll: true });
 };
 
 // ---- What helped? The answer trains your baby's AI ----
